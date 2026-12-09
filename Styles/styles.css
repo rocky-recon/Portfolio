@@ -119,11 +119,9 @@ body {
   word-wrap: normal;
 }
 
-#react_game {
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-    url("https://images.unsplash.com/photo-1570572137089-1655117ad216?ixid=MnwxMjA3fDB8MHxzZWFyY2h8MXx8cG9uZ3xlbnwwfHwwfHw%3D&ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60")
-      no-repeat center;
-  background-size: cover;
+#slo_drip {
+  /* Matches SLO Drip's own dark + orange theme */
+  background: linear-gradient(135deg, #0f1115 0%, #20242d 55%, #ff5a1f 140%);
   color: aliceblue;
   width: 100%;
   word-wrap: normal;
