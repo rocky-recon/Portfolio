@@ -109,19 +109,17 @@ body {
   word-wrap: normal;
 }
 
-#react_example {
-  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
-    url("https://images.unsplash.com/photo-1627243969661-5733a115acc2?ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fGV4YW1wbGV8ZW58MHx8MHx8&ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60")
-      no-repeat center;
-  background-size: cover;
+#mercados_market {
+  /* Matches Mercado's Market's own dark + green theme (no third-party image request) */
+  background: linear-gradient(135deg, #10130f 0%, #222821 55%, #7fd18b 140%);
   color: aliceblue;
-  width: 50%;
+  width: 100%;
   word-wrap: normal;
 }
 
 #slo_drip {
   /* Matches SLO Drip's own dark + orange theme */
-  background: linear-gradient(135deg, #0f1115 0%, #20242d 55%, #ff5a1f 140%);
+  background: linear-gradient(135deg, #0f1115 0%, #20242d 55%, #ff6a33 140%);
   color: aliceblue;
   width: 100%;
   word-wrap: normal;
