@@ -1,124 +1,87 @@
-filterSelection("all");
-function filterSelection(c) {
-  var x, i;
-  x = document.getElementsByClassName("filterDiv");
-  if (c == "all") c = "";
-  // Add the "show" class (display:block) to the filtered elements, and remove the "show" class from the elements that are not selected
-  for (i = 0; i < x.length; i++) {
-    w3RemoveClass(x[i], "show");
-    if (x[i].className.indexOf(c) > -1) w3AddClass(x[i], "show");
-  }
-}
+(function () {
+  "use strict";
 
-// Show filtered elements
-function w3AddClass(element, name) {
-  var i, arr1, arr2;
-  arr1 = element.className.split(" ");
-  arr2 = name.split(" ");
-  for (i = 0; i < arr2.length; i++) {
-    if (arr1.indexOf(arr2[i]) == -1) {
-      element.className += " " + arr2[i];
+  /* ---------- Project filter ----------
+     Cards stay visible when JavaScript is off. Matching uses whole class
+     names (classList), so "java" no longer matches "javascript". */
+  var buttons = document.querySelectorAll("#myBtnContainer [data-filter]");
+  var cards = document.querySelectorAll(".filterDiv");
+  var filterStatus = document.getElementById("filter-status");
+  var FILTERS = ["all", "java", "js", "python", "react"];
+
+  function applyFilter(filter, announce) {
+    if (FILTERS.indexOf(filter) === -1) filter = "all";
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = filter === "all" || card.classList.contains(filter);
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    buttons.forEach(function (button) {
+      var on = button.getAttribute("data-filter") === filter;
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (announce && filterStatus) {
+      filterStatus.textContent =
+        "Showing " + shown + (shown === 1 ? " project" : " projects");
     }
   }
-}
 
-// Hide elements that are not selected
-function w3RemoveClass(element, name) {
-  var i, arr1, arr2;
-  arr1 = element.className.split(" ");
-  arr2 = name.split(" ");
-  for (i = 0; i < arr2.length; i++) {
-    while (arr1.indexOf(arr2[i]) > -1) {
-      arr1.splice(arr1.indexOf(arr2[i]), 1);
-    }
-  }
-  element.className = arr1.join(" ");
-}
-
-// Add active class to the current control button (highlight it)
-var btnContainer = document.getElementById("myBtnContainer");
-var btns = btnContainer.getElementsByClassName("btn");
-for (var i = 0; i < btns.length; i++) {
-  btns[i].addEventListener("click", function () {
-    var current = document.getElementsByClassName("active");
-    current[0].className = current[0].className.replace(" active", "");
-    this.className += " active";
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      applyFilter(button.getAttribute("data-filter"), true);
+    });
   });
-}
+  applyFilter("all", false);
 
-// var $cards = $(".card-object"),
-//   $faceButtons = $(".face");
+  /* ---------- Contact form ----------
+     Sends in the background so visitors stay on the page and hear the
+     result. Without JavaScript the form still posts normally. Messages
+     are fixed strings set with textContent, never server text. */
+  var form = document.getElementById("fs-frm");
+  var formStatus = document.getElementById("form-status");
+  var FORM_ACTION = "https://formspree.io/f/xoqylyrv";
 
-// $faceButtons.on("click", flipCard);
+  if (form && formStatus && window.fetch && window.FormData) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      var submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      formStatus.classList.remove("is-error");
+      formStatus.textContent = "Sending your message…";
 
-// function flipCard(event) {
-//   event.preventDefault();
-
-//   var $btnFace = $(this),
-//     $card = $btnFace.parent(".card-object");
-
-//   if ($card.hasClass("flip-in")) {
-//     closeCards();
-//   } else {
-//     closeCards();
-//     openCard($card);
-//   }
-// }
-
-// function closeCards() {
-//   $cards.each(function () {
-//     $(this)
-//       .filter(".flip-in")
-//       .removeClass("flip-in")
-//       .queue(function () {
-//         // Force reflow hack
-//         var reflow = this.offsetHeight;
-//         $(this).addClass("flip-out").dequeue();
-//       });
-//   });
-// }
-
-// function openCard($card) {
-//   $card.removeClass("flip-out").queue(function () {
-//     // Force reflow hack
-//     var reflow = this.offsetHeight;
-//     $(this).addClass("flip-in").dequeue();
-//   });
-// }
-
-/* paste this line in verbatim */
-window.formbutton =
-  window.formbutton ||
-  function () {
-    (formbutton.q = formbutton.q || []).push(arguments);
-  };
-
-/* customize formbutton below*/
-formbutton("create", {
-  action: "https://formspree.io/f/xoqylyrv",
-  title: "How can we help?",
-  fields: [
-    {
-      type: "email",
-      label: "Email:",
-      name: "email",
-      required: true,
-      placeholder: "your@email.com",
-    },
-    {
-      type: "textarea",
-      label: "Message:",
-      name: "message",
-      placeholder: "What's on your mind?",
-    },
-    { type: "submit" },
-  ],
-  styles: {
-    title: {
-      backgroundColor: "gray",
-    },
-    button: {
-      backgroundColor: "gray",
-    },
-  },
-});
+      fetch(FORM_ACTION, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+      })
+        .then(function (response) {
+          if (!response.ok) {
+            // Formspree turned the background send down (for example, its
+            // spam check is on). Fall back to a normal post through its own
+            // page so the visitor's message still gets through.
+            formStatus.textContent = "Taking you to the form service to finish sending…";
+            HTMLFormElement.prototype.submit.call(form);
+            return;
+          }
+          form.reset();
+          formStatus.textContent = "Thanks! Your message was sent.";
+        })
+        .catch(function () {
+          formStatus.classList.add("is-error");
+          formStatus.textContent =
+            "Sorry, your message didn't send. Please try again, or use the Contact link at the bottom of the page to email me.";
+        })
+        .then(function () {
+          submit.disabled = false;
+        });
+    });
+  }
+})();
