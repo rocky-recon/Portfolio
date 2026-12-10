@@ -170,20 +170,16 @@
     </header>
     <main id="main" tabindex="-1">
     <section id="about-me" aria-label="About me">
-      <!-- Follows the visitor's light or dark setting. The alt text carries the words in the image. -->
-      <picture>
-        <source
-          srcset="img/slides/aboutMe-light.png"
-          media="(prefers-color-scheme: light)"
-        />
-        <img
-          src="img/slides/aboutMe-dark.png"
-          class="about-banner"
-          width="1350"
-          height="650"
-          alt="Damian Mercado. Applied AI &amp; Solutions Engineer. Let's work together."
-        />
-      </picture>
+      <!-- Dark is the site default for everyone. aboutMe-light.png is kept for a
+           future light theme that visitors choose on the site, not one taken from their device.
+           The alt text carries the words in the image. -->
+      <img
+        src="img/slides/aboutMe-dark.png"
+        class="about-banner"
+        width="1350"
+        height="650"
+        alt="Damian Mercado. Applied AI &amp; Solutions Engineer. Let's work together."
+      />
     </section>
     <!-- Portfolio and projects -->
     <section id="portfolio">
